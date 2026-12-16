@@ -1,0 +1,11 @@
+{
+  // Nitro side of the runtime, type-checked against the playground's generated Nitro types.
+  "extends": "./playground/.nuxt/tsconfig.server.json",
+  "compilerOptions": { "noUncheckedIndexedAccess": true },
+  "include": [
+    "src/runtime/server/**/*",
+    "playground/server/**/*",
+    "playground/.nuxt/types/nitro-nuxt.d.ts",
+    "playground/.nuxt/types/nitro.d.ts"
+  ]
+}

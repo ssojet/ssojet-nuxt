@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.nuxt/
+.output/
+.data/
+.env
+.env.*
+!.env.example

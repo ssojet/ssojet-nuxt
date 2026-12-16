@@ -1,0 +1,6 @@
+{
+  // Vue side of the runtime, type-checked against the playground's generated Nuxt types.
+  "extends": "./playground/.nuxt/tsconfig.app.json",
+  "compilerOptions": { "noUncheckedIndexedAccess": true },
+  "include": ["src/runtime/app/**/*", "playground/app/**/*", "playground/.nuxt/nuxt.d.ts"]
+}
