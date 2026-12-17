@@ -8,11 +8,9 @@ type RuntimeSSOJet = Partial<{
   clientSecret: string
   appBaseUrl: string
   issuer: string
-  sessionEncryptionKey: string
-  sessionSecrets: string[] | string
+  sessionEncryptionKey: string[] | string
   scope: string
   authorizationParams: Record<string, string>
-  forwardLoginParams: string[]
   clockToleranceSec: number | null
   sessionTtlSec: number | null
 }>
@@ -22,15 +20,10 @@ function str(value: unknown): string | undefined {
 }
 
 function secretsFrom(rc: RuntimeSSOJet): string[] | undefined {
-  const list = Array.isArray(rc.sessionSecrets)
-    ? rc.sessionSecrets
-    : typeof rc.sessionSecrets === 'string'
-      ? [rc.sessionSecrets]
-      : []
+  const key = rc.sessionEncryptionKey
+  const list = Array.isArray(key) ? key : typeof key === 'string' ? [key] : []
   const clean = list.filter((s): s is string => str(s) !== undefined)
-  if (clean.length > 0) return clean
-  const one = str(rc.sessionEncryptionKey)
-  return one === undefined ? undefined : [one]
+  return clean.length > 0 ? clean : undefined
 }
 
 /**
@@ -60,9 +53,6 @@ export function ssojetOptions(event?: H3Event): SSOJetOptions {
   if (sessionSecrets) out.sessionSecrets = sessionSecrets
   if (rc.authorizationParams && Object.keys(rc.authorizationParams).length > 0) {
     out.authorizationParams = rc.authorizationParams
-  }
-  if (Array.isArray(rc.forwardLoginParams) && rc.forwardLoginParams.length > 0) {
-    out.forwardLoginParams = rc.forwardLoginParams
   }
   if (typeof rc.clockToleranceSec === 'number') out.clockToleranceSec = rc.clockToleranceSec
   if (typeof rc.sessionTtlSec === 'number') out.sessionTtlSec = rc.sessionTtlSec

@@ -162,7 +162,7 @@ every server route too.
 
 | Route | Description |
 |---|---|
-| `GET /auth/login` | Starts a login. Query: `returnTo`, plus any `forwardLoginParams` |
+| `GET /auth/login` | Starts a login. Query: `returnTo`, plus `connection_id`, `connection`, `organization`, `login_hint`, `prompt` |
 | `GET /auth/callback` | Finishes it. Any failure answers `400 {"error":"authentication_failed"}` (500 when SSOJet is unreachable); IdP error text is never echoed |
 | `POST /auth/logout` | Form fields `csrf_token` and `returnTo` (or the `x-ssojet-csrf` header). `303` to `returnTo` |
 | `GET /auth/session` | Always `200` JSON, never cached, never tokens |
@@ -188,33 +188,25 @@ every server route too.
 | `issuer` | `SSOJET_ISSUER` | Only when your tokens' `iss` differs from `https://<domain>/` |
 | `scope` | | Default `openid profile email offline_access` |
 | `authorizationParams` | | Static parameters for every login |
-| `forwardLoginParams` | | `/auth/login` query parameters copied to SSOJet. Default none |
 | `sessionTtlSec`, `clockToleranceSec` | | Default one day, 60 s |
 | `componentPrefix` | | Default `''` |
 
 Every value also lives in the private runtime config `runtimeConfig.ssojet`, so the
 usual Nuxt overrides work at runtime: `NUXT_SSOJET_DOMAIN`, `NUXT_SSOJET_CLIENT_SECRET`,
 `NUXT_SSOJET_SESSION_ENCRYPTION_KEY`, ... For key rotation set
-`NUXT_SSOJET_SESSION_SECRETS='["new-key","old-key"]'`: the first encrypts, all decrypt.
+`NUXT_SSOJET_SESSION_ENCRYPTION_KEY='["new-key","old-key"]'`: the first encrypts, all decrypt.
 
 ## Per-customer login
 
 SSOJet routes a login with `connection_id` (one customer's identity provider) or
-`login_hint` (the user's email; routed by domain). Allow-list them:
-
-```ts
-export default defineNuxtConfig({
-  modules: ['@ssojet/nuxt'],
-  ssojet: { forwardLoginParams: ['connection_id', 'login_hint'] },
-})
-```
+`login_hint` (the user's email; routed by domain). `/auth/login` forwards exactly
+`connection_id`, `connection`, `organization`, `login_hint` and `prompt` to SSOJet;
+any other query parameter is dropped.
 
 ```vue
 <SignInButton login-hint="ada@acme.com">Continue with SSO</SignInButton>
 <SignInButton connection-id="YOUR_CONNECTION_ID">Sign in with Acme</SignInButton>
 ```
-
-Only list parameters you are happy for any visitor to set.
 
 ## Security notes
 

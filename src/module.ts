@@ -38,8 +38,6 @@ export interface ModuleOptions {
   scope?: string
   /** Static authorization parameters merged into every login request. */
   authorizationParams?: Record<string, string>
-  /** `/auth/login` query parameters forwarded to SSOJet. Default none, e.g. `['connection_id', 'login_hint']`. */
-  forwardLoginParams?: string[]
   clockToleranceSec?: number
   /** Session cookie lifetime in seconds. Default one day. */
   sessionTtlSec?: number
@@ -54,13 +52,10 @@ export interface SSOJetRuntimeConfig {
   clientSecret: string
   appBaseUrl: string
   issuer: string
-  /** One key. `sessionSecrets` wins when it is set. */
-  sessionEncryptionKey: string
-  /** Several keys for rotation: the first encrypts, all decrypt. */
-  sessionSecrets: string[]
+  /** One key, or several for rotation: the first encrypts, all decrypt. */
+  sessionEncryptionKey: string | string[]
   scope: string
   authorizationParams: Record<string, string>
-  forwardLoginParams: string[]
   clockToleranceSec: number | null
   sessionTtlSec: number | null
 }
@@ -92,10 +87,8 @@ export default defineNuxtModule<ModuleOptions>({
       appBaseUrl: options.appBaseUrl ?? '',
       issuer: options.issuer ?? '',
       sessionEncryptionKey: '',
-      sessionSecrets: [],
       scope: options.scope ?? '',
       authorizationParams: options.authorizationParams ?? {},
-      forwardLoginParams: options.forwardLoginParams ?? [],
       clockToleranceSec: options.clockToleranceSec ?? null,
       sessionTtlSec: options.sessionTtlSec ?? null,
     }
