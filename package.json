@@ -1,6 +1,6 @@
 {
   "name": "@ssojet/nuxt",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "SSOJet login for Nuxt 3 and 4: server routes, composables, components and route middleware. Built on @ssojet/server-js.",
   "keywords": [
     "nuxt",
